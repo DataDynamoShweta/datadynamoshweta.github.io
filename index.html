@@ -22,8 +22,27 @@
   --lime: #bef264;
   --muted: #576558;
   --line: #dbe2d8;
+  --surface: #ffffff;
   --max: 1240px;
 }
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #121814;
+  --ink: #f1f5f1;
+  --blue: #8ab4ff;
+  --sage: #b4c49a;
+  --sage-bg: #29352a;
+  --sage-dark: #edf3e8;
+  --lime: #bef264;
+  --muted: #c0cbc1;
+  --line: #3a473d;
+  --surface: #1c261f;
+}
+
+html[data-theme="dark"] .btn-primary { background: #315db5; }
+html[data-theme="dark"] .btn-primary:hover { background: #3d6dce; }
+html[data-theme="dark"] .mark { background: #315db5; }
 
 * {
   box-sizing: border-box;
@@ -158,6 +177,18 @@ a:hover {
   background: #1d4ed8;
 }
 
+.theme-toggle {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  padding: 8px 10px;
+  font: inherit;
+  cursor: pointer;
+  line-height: 1;
+}
+.theme-toggle:hover { border-color: var(--sage); }
+.theme-toggle:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+
 /* Hero Section */
 .hero {
   min-height: calc(100vh - 80px);
@@ -214,7 +245,7 @@ h1.hero-title .blue-text {
 }
 
 .proof-pill {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--line);
   padding: 8px 14px;
   font-size: 10px;
@@ -380,7 +411,7 @@ h1.hero-title .blue-text {
 }
 
 .leadership-card {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--line);
   padding: 32px;
 }
@@ -419,7 +450,7 @@ h1.hero-title .blue-text {
 }
 
 .metric-card:hover {
-  background: #ffffff;
+  background: var(--surface);
   transform: translateY(-4px);
   z-index: 2;
   box-shadow: 0 12px 24px rgba(37, 99, 235, 0.06);
@@ -455,7 +486,7 @@ h1.hero-title .blue-text {
 }
 
 .work-card {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--line);
   padding: 32px;
   display: flex;
@@ -563,7 +594,7 @@ h1.hero-title .blue-text {
 .toolkit-card {
   border: 1px solid var(--line);
   padding: 24px;
-  background: rgba(255, 255, 255, 0.7);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
 }
 
 .toolkit-card h4 {
@@ -596,6 +627,10 @@ h1.hero-title .blue-text {
   color: var(--sage-dark);
   padding: 55px 0 65px;
 }
+
+html[data-theme="dark"] .edu-grid-horizontal { border-color: rgba(228, 236, 220, 0.25); }
+html[data-theme="dark"] .edu-check-box { border-color: rgba(228, 236, 220, 0.35); }
+html[data-theme="dark"] svg [stroke="#0f172a"] { stroke: var(--ink); }
 
 .edu-container {
   display: grid;
@@ -684,7 +719,7 @@ h1.hero-title .blue-text {
 .footer h2 span { color: var(--blue); }
 
 .contact-opportunity-box {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--line);
   padding: 24px;
   margin-top: 24px;
@@ -826,6 +861,7 @@ h1.hero-title .blue-text {
       <a href="https://github.com/DataDynamoShweta" target="_blank" rel="noopener" class="social-icon-link" aria-label="GitHub Profile">
         <svg viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
       </a>
+      <button class="theme-toggle mono" id="themeToggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">☾ DARK</button>
       <a class="btn-primary mono" href="#contact">CONNECT ↗</a>
     </div>
   </div>
@@ -1375,6 +1411,25 @@ h1.hero-title .blue-text {
 
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+
+  /* Light and dark theme toggle */
+  const themeToggle = document.getElementById('themeToggle');
+  // Start in light mode after the palette update; remember choices made with this version.
+  const savedTheme = localStorage.getItem('shweta-theme-v2');
+  if (savedTheme === 'dark') document.documentElement.dataset.theme = 'dark';
+  const updateThemeToggle = () => {
+    const isDark = document.documentElement.dataset.theme === 'dark';
+    themeToggle.textContent = isDark ? '☀ LIGHT' : '☾ DARK';
+    themeToggle.setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} theme`);
+    themeToggle.setAttribute('aria-pressed', String(isDark));
+  };
+  updateThemeToggle();
+  themeToggle.addEventListener('click', () => {
+    const isDark = document.documentElement.dataset.theme !== 'dark';
+    document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+    localStorage.setItem('shweta-theme-v2', isDark ? 'dark' : 'light');
+    updateThemeToggle();
+  });
 
   /* Progressive Scroll Reveal Observer */
   if ('IntersectionObserver' in window) {
